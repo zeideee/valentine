@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>For Amani ❤️</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  margin: 0;
+  background: black;
+  height: 100vh;
+  overflow: hidden;
+  font-family: Arial, sans-serif;
+}
+
+/* Tap overlay */
+#overlay {
+  position: fixed;
+  inset: 0;
+  background: black;
+  color: red;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: bold;
+  cursor: pointer;
+  z-index: 10;
+  animation: pulse 1.8s infinite;
+}
+@keyframes pulse {
+  0% { opacity: 0.4; }
+  50% { opacity: 1; }
+  100% { opacity: 0.4; }
+}
+
+#container {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  position: relative;
+  z-index: 2;
+}
+
+canvas {
+  background: black;
+}
+
+.text {
+  margin-top: 10px;
+  color: red;
+  font-size: 22px;
+  font-weight: bold;
+  opacity: 0;
+  text-align: center;
+  transition: opacity 2s;
+  animation: glow 2.5s infinite alternate;
+}
+@keyframes glow {
+  from { text-shadow: 0 0 5px red; }
+  to { text-shadow: 0 0 15px red; }
+}
+
+.heart {
+  position: absolute;
+  bottom: -20px;
+  font-size: 18px;
+  color: red;
+  animation: floatUp linear forwards;
+  opacity: 0.8;
+}
+@keyframes floatUp {
+  to {
+    transform: translateY(-120vh);
+    opacity: 0;
+  }
+}
+
+#message {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.95);
+  color: red;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 22px;
+  padding: 30px;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 20;
+  flex-direction: column;
+}
+.line {
+  opacity: 0;
+  margin: 5px 0;
+  transition: opacity 1.5s;
+}
+</style>
+</head>
+
+<body>
+
+<div id="overlay">Tap to continue ❤️</div>
+
+<div id="container">
+  <canvas id="heart" width="320" height="320"></canvas>
+  <div class="text" id="line1">I Love You, Amani ❤️</div>
+  <div class="text" id="line2">Happy Valentine’s Day!</div>
+</div>
+
+<div id="message">
+  <div class="line">Amani,</div>
+  <div class="line">From the moment I met you, my days became brighter,</div>
+  <div class="line">and my heart found a home in your smile.</div>
+  <div class="line">Every laugh, every glance, every moment with you</div>
+  <div class="line">makes me fall deeper in love.</div>
+  <div class="line">Today, I want to remind you...</div>
+  <div class="line">That you are my world, my heart, my everything.</div>
+  <div class="line">Will you be my Valentine, forever and always? ❤️</div>
+</div>
+
+<audio id="music" loop>
+  <source src="https://cdn.pixabay.com/audio/2023/02/28/audio_1b9c7e3c5d.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const overlay = document.getElementById("overlay");
+const container = document.getElementById("container");
+const music = document.getElementById("music");
+const message = document.getElementById("message");
+const lines = message.querySelectorAll(".line");
+
+const canvas = document.getElementById("heart");
+const ctx = canvas.getContext("2d");
+ctx.translate(canvas.width/2, canvas.height/2);
+ctx.strokeStyle = "red";
+ctx.lineWidth = 2;
+
+let t = 0;
+let started = false;
+
+function heartX(t){ return 16 * Math.pow(Math.sin(t), 3); }
+function heartY(t){ return -(13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t)); }
+
+function drawHeart() {
+  if(t===0) ctx.beginPath();
+  const x = heartX(t)*10;
+  const y = heartY(t)*10;
+  ctx.lineTo(x,y);
+  ctx.stroke();
+  t += 0.05;
+  if(t <= Math.PI*2) requestAnimationFrame(drawHeart);
+  else {
+    document.getElementById("line1").style.opacity=1;
+    setTimeout(()=>{document.getElementById("line2").style.opacity=1;},1500);
+  }
+}
+
+function createFloatingHeart(){
+  const heart = document.createElement("div");
+  heart.className="heart";
+  heart.innerHTML="❤️";
+  heart.style.left=Math.random()*100+"vw";
+  heart.style.fontSize=Math.random()*12+12+"px";
+  heart.style.animationDuration=Math.random()*3+4+"s";
+  document.body.appendChild(heart);
+  setTimeout(()=>heart.remove(),7000);
+}
+
+function showMessage(){
+  lines.forEach((line,i)=>setTimeout(()=>line.style.opacity=1,i*2000));
+}
+
+// Only trigger start on overlay tap
+overlay.addEventListener("click", function(e){
+  overlay.style.display="none";      // hide overlay
+  container.style.display="flex";    // show heart animation
+  music.play();                       // play music
+  drawHeart();                        // animate heart
+  setInterval(createFloatingHeart,500); // start floating hearts
+  started=true;
+});
+
+// Trigger message on second tap anywhere after first tap
+document.addEventListener("click", function(e){
+  if(started && e.target.id !== "overlay" && message.style.opacity==0){
+    message.style.opacity=1;
+    message.style.pointerEvents="auto";
+    showMessage();
+  }
+});
+</script>
+
+</body>
+</html>
